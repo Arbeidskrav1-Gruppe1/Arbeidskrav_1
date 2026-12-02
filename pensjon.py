@@ -96,7 +96,7 @@ def vis_lonnsutvikling(lonnsutvikling, start_visning, stopp_visning):
 
 def vis_resultat(samlet_inntekt, beholdning, pensjon_per_aar):
     # Skriver ut samlet inntekt, beholdning og pensjon per måned og per år
-    skriv_overskrift("Resultat")
+    skriv_overskrift("Resultat - pensjon")
     print("Samlet inntekt:", formater_kr(samlet_inntekt))
     print("Pensjonsbeholdning:", formater_kr(beholdning))
 
@@ -104,6 +104,7 @@ def vis_resultat(samlet_inntekt, beholdning, pensjon_per_aar):
     skriv_maaned_og_aar("Pensjon", pensjon_per_aar)
 
 def kjor_pensjonskalkulator():
+    skriv_overskrift("Pensjon og livslønn")
     startalder, pensjonsalder, startlonn, lonnsvekst, pensjonssparing_prosent, avkastning = les_pensjon()
 
     lonnsutvikling, samlet_inntekt = beregn_lonnsutvikling(
