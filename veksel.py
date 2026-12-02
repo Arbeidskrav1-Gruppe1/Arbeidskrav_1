@@ -12,6 +12,12 @@ Formler:
 Forutsetninger:
     - Veksel rundes til hele kroner (minste mynt er 1 kr).
     - Det gis tilbake færrest mulig sedler og mynter.
+
+Oppbygging:
+    les_varer og les_betalt leser input, beregn_total og beregn_veksel regner,
+    vis_resultat skriver ut, og kjor_vekselautomat binder dem sammen.
+    Totalprisen regnes ut i en egen funksjon (beregn_total) fordi les_betalt
+    trenger den for å stoppe at brukeren betaler mindre enn totalprisen.
 """
 
 from felles import skriv_overskrift, les_tall, les_ja_nei, formater_kr, MAKS_BELOP
@@ -21,19 +27,6 @@ ENHETER = [
     (100, "hundrelapp"), (50, "femtilapp"), (20, "tjuekrone"),
     (10, "tikrone"), (5, "femkrone"), (1, "enkrone")
 ]
-
-def beregn_veksel(veksel_kr):
-    # Deler veksel på seddel- og myntverdier, størst først
-    veksel = round(veksel_kr)  # Minste mynt er 1 kr, så vi runder til hele kroner
-    resultat = []
-
-    for enhet in ENHETER:
-        antall = veksel // enhet[0]
-        veksel %= enhet[0]
-        resultat.append([enhet[0], enhet[1], antall])
-
-    # Returnerer en liste med [verdi, navn, antall] for hver enhet
-    return resultat
 
 def les_varer():
     # Leser inn varer til brukeren er ferdig. Hver vare lagres som [navn, pris]
@@ -48,6 +41,33 @@ def les_varer():
             break
     return varer
 
+def beregn_total(varer):
+    # Legger sammen prisene til alle varene
+    total = 0
+    for vare in varer:
+        total = total + vare[1]
+    return round(total, 2)
+
+def les_betalt(total):
+    # Viser totalprisen og leser hvor mye brukeren betaler med
+    # Betalt beløp kan ikke være mindre enn totalprisen
+    print()
+    print("Totalpris:", formater_kr(total))
+    return les_tall("Hvor mye betaler du med: ", minimum=total, maksimum=total + MAKS_BELOP)
+
+def beregn_veksel(betalt, total):
+    # Regner ut veksel og deler den på sedler og mynter, størst først
+    veksel_kr = betalt - total
+    veksel = round(veksel_kr)  # Minste mynt er 1 kr, så vi runder til hele kroner
+    resultat = []
+
+    for enhet in ENHETER:
+        antall = veksel // enhet[0]
+        veksel %= enhet[0]
+        resultat.append([enhet[0], enhet[1], antall])
+
+    # Returnerer veksel og en liste med [verdi, navn, antall] for hver enhet
+    return veksel_kr, resultat
 
 def vis_resultat(varer, betalt, veksel_kr, resultat):
     # Skriver ut varene, betalt beløp, veksel og antall av hver seddel og mynt
@@ -65,14 +85,7 @@ def vis_resultat(varer, betalt, veksel_kr, resultat):
 def kjor_vekselautomat():
     skriv_overskrift("Vekselautomat")
     varer = les_varer()
-
-    total = 0
-    for vare in varer:
-        total = total + vare[1]
-    total = round(total, 2)
-    print()
-    print("Totalpris:", formater_kr(total))
-
-    betalt = les_tall("Hvor mye betaler du med: ", minimum=total, maksimum=total + MAKS_BELOP)
-    veksel_kr = betalt - total
-    vis_resultat(varer, betalt, veksel_kr, beregn_veksel(veksel_kr))
+    total = beregn_total(varer)
+    betalt = les_betalt(total)
+    veksel_kr, resultat = beregn_veksel(betalt, total)
+    vis_resultat(varer, betalt, veksel_kr, resultat)
