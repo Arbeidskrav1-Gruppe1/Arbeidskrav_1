@@ -79,7 +79,7 @@ def beregn_nokkeltall(timelonn, timer_per_uke, overtids_timer, overtidstillegg, 
 
 def vis_oppsummering(timelonn, timer_per_uke, overtids_timer, overtidstillegg, skatteprosent):
     # Skriver ut det brukeren oppga, så det kan sjekkes mot resultatet
-    skriv_linje()
+    skriv_overskrift("Resultat - lønn")
     print("Du oppga:")
     print()
     print("Timelønn:", formater_kr(timelonn))
